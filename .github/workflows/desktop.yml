@@ -11,8 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: desktop-${{ github.ref }}
-  cancel-in-progress: true
+  group: desktop-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   desktop:
@@ -127,3 +127,31 @@ jobs:
           path: ${{ matrix.path }}
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    name: Publish preview release
+    needs: desktop
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.desktop.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Stage verified Ubuntu installer
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: reporter-ubuntu-24.04-x64
+          path: release-assets
+      - name: Stage verified Windows installer
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: reporter-windows-x64
+          path: release-assets
+      - name: Publish both installers and changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish-release.sh release-assets
