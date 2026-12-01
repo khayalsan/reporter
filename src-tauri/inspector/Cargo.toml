@@ -1,0 +1,10 @@
+[package]
+name = "port-inspector"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+netstat2 = "0.11.2"
+serde = { version = "1", features = ["derive"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
