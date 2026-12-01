@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment and build state
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
