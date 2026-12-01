@@ -65,6 +65,7 @@ jobs:
           packages=(src-tauri/target/release/bundle/deb/*.deb)
           [[ "${#packages[@]}" == 1 ]]
           [[ "$(dpkg-deb --field "${packages[0]}" Architecture)" == amd64 ]]
+          [[ "$(dpkg-deb --field "${packages[0]}" Package)" == reporter ]]
           sudo apt-get install -y "$PWD/${packages[0]}"
           timeout 50s dbus-run-session -- xvfb-run --auto-servernum bash -eu <<'SH'
           GDK_BACKEND=x11 /usr/bin/reporter &
@@ -76,13 +77,13 @@ jobs:
               exit 1
             fi
             # The fresh X server only runs Reporter. Don't require _NET_WM_PID.
-            if window=$(xdotool search --onlyvisible --limit 1 --name '^Port Manager$'); then
+            if window=$(xdotool search --onlyvisible --limit 1 --name '^Reporter$'); then
               echo "Visible window: $(xdotool getwindowname "$window")"
               exit 0
             fi
             sleep 0.5
           done
-          echo "Port Manager did not open a window" >&2
+          echo "Reporter did not open a window" >&2
           xwininfo -root -tree >&2 || true
           exit 1
           SH

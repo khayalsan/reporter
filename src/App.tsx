@@ -92,7 +92,7 @@ export default function App() {
       <aside className="sidebar" aria-label="Port filters">
         <div className="identity">
           <span className="mark"><Icon name="logo" /></span>
-          <div><strong>Port Manager</strong><small>Local inspector</small></div>
+          <div><strong>Reporter</strong><small>Local inspector</small></div>
         </div>
         <p className="sidebar-label">Protocols</p>
         <div className="filters">
