@@ -4,6 +4,15 @@ A local, read-only desktop utility for finding TCP listeners and bound UDP endpo
 
 Some sockets have more than one owner. If the operating system doesn't report an owner or the app can't read it, the endpoint stays in the list. Nothing is sent off the device, and the app doesn't stop processes.
 
+## Install a test build
+
+Open a successful [Desktop checks run on `main`](https://github.com/khayalsan/reporter/actions/workflows/desktop.yml?query=branch%3Amain) and download your ZIP from **Artifacts**. You need to be signed in to GitHub with access to this repository. Artifacts expire after 30 days. Run the workflow again on `main` if you need a fresh build.
+
+- **Windows x64:** Extract `reporter-windows-x64` and run the setup executable. It's an unsigned test build, so Windows may show a SmartScreen warning.
+- **Ubuntu 24.04 x64:** Extract `reporter-ubuntu-24.04-x64` and install the `.deb` with your package installer or `sudo apt install ./<filename>.deb` from the extracted folder (replace `<filename>` with the actual name).
+
+These are test builds, not signed releases. No macOS or ARM builds are published by this workflow.
+
 ## Run locally
 
 Install Node.js 22.18+ (Node 24 recommended), stable Rust, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. On Linux, socket enumeration also requires Clang/libclang to build.

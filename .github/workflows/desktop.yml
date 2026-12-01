@@ -3,6 +3,9 @@ name: Desktop checks
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +18,19 @@ jobs:
   desktop:
     name: Desktop / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        include:
+          - os: ubuntu-24.04
+            bundle: deb
+            artifact: reporter-ubuntu-24.04-x64
+            path: src-tauri/target/release/bundle/deb/*.deb
+          - os: windows-2025
+            bundle: nsis
+            artifact: reporter-windows-x64
+            path: src-tauri/target/release/bundle/nsis/*-setup.exe
     env:
       CARGO_TERM_COLOR: always
     steps:
@@ -40,7 +51,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml -p port-inspector
-      - name: Build the Tauri executable
+      - name: Build the installer
         env:
           RUSTUP_TOOLCHAIN: stable
-        run: npm run tauri build -- --debug --no-bundle -- --locked
+          BUNDLE: ${{ matrix.bundle }}
+        shell: bash
+        run: npm run tauri build -- --bundles "$BUNDLE" -- --locked
+      - name: Upload the installer
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
+          retention-days: 30
