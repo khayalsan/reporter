@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Port Manager",
+  "productName": "Reporter",
   "version": "0.1.0",
   "identifier": "dev.khayal.reporter",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Port Manager",
+        "title": "Reporter",
         "width": 1080,
         "height": 720,
         "minWidth": 640,

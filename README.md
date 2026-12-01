@@ -1,6 +1,8 @@
-# Port Manager
+# Reporter
 
 A local, read-only desktop utility for finding TCP listeners and bound UDP endpoints. Search by port, address, process name, or PID. Switch protocols in the sidebar and refresh on demand or every three seconds while the app is visible.
+
+Sort any column to find an endpoint. Select a row to inspect its binding address and all owners, and copy the socket address for use in other tools. Press `/` to focus search, or Escape to close details.
 
 Some sockets have more than one owner. If the operating system doesn't report an owner or the app can't read it, the endpoint stays in the list. Nothing is sent off the device, and the app doesn't stop processes.
 
@@ -10,6 +12,8 @@ Open a successful [Desktop checks run on `main`](https://github.com/khayalsan/re
 
 - **Windows x64:** Extract `reporter-windows-x64` and run the setup executable. It's an unsigned test build, so Windows may show a SmartScreen warning.
 - **Ubuntu 24.04 x64:** Extract `reporter-ubuntu-24.04-x64` and install the `.deb` with your package installer or `sudo apt install ./<filename>.deb` from the extracted folder (replace `<filename>` with the actual name).
+
+If you installed an earlier preview called Port Manager, uninstall it before installing Reporter.
 
 These are test builds, not signed releases. No macOS or ARM builds are published by this workflow.
 

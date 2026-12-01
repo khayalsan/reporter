@@ -9,5 +9,5 @@ pub fn run() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![list_endpoints])
         .run(tauri::generate_context!())
-        .expect("could not start Port Manager");
+        .expect("could not start Reporter");
 }
