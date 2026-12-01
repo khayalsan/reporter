@@ -51,12 +51,23 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: cargo +stable test --locked --manifest-path src-tauri/Cargo.toml -p port-inspector
-      - name: Build the installer
+      - name: Build the Windows installer
+        if: runner.os == 'Windows'
         env:
           RUSTUP_TOOLCHAIN: stable
           BUNDLE: ${{ matrix.bundle }}
         shell: bash
         run: npm run tauri build -- --bundles "$BUNDLE" -- --locked
+      - name: Build the Ubuntu application
+        if: runner.os == 'Linux'
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: npm run tauri build -- --no-bundle -- --locked
+      - name: Bundle the Ubuntu installer
+        if: runner.os == 'Linux'
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: bash .github/scripts/bundle-deb.sh
       - name: Smoke-test the Ubuntu installer
         if: runner.os == 'Linux'
         shell: bash
