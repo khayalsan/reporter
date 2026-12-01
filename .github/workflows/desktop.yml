@@ -45,7 +45,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libclang-dev xvfb xauth xdotool
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libclang-dev dbus-daemon xvfb xauth xdotool x11-utils
       - name: Set up Rust
         run: rustup update stable --no-self-update
       - run: npm ci
@@ -66,18 +66,24 @@ jobs:
           [[ "${#packages[@]}" == 1 ]]
           [[ "$(dpkg-deb --field "${packages[0]}" Architecture)" == amd64 ]]
           sudo apt-get install -y "$PWD/${packages[0]}"
-          timeout 30s xvfb-run --auto-servernum bash -eu <<'SH'
+          timeout 50s dbus-run-session -- xvfb-run --auto-servernum bash -eu <<'SH'
           GDK_BACKEND=x11 /usr/bin/reporter &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for _ in {1..40}; do
-            kill -0 "$pid"
-            if xdotool search --all --onlyvisible --pid "$pid" --name '^Port Manager$' >/dev/null 2>&1; then
+          for _ in {1..60}; do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "Reporter exited before opening a window" >&2
+              exit 1
+            fi
+            # The fresh X server only runs Reporter. Don't require _NET_WM_PID.
+            if window=$(xdotool search --onlyvisible --limit 1 --name '^Port Manager$'); then
+              echo "Visible window: $(xdotool getwindowname "$window")"
               exit 0
             fi
             sleep 0.5
           done
           echo "Port Manager did not open a window" >&2
+          xwininfo -root -tree >&2 || true
           exit 1
           SH
       - name: Smoke-test the Windows installer
