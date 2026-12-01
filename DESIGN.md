@@ -1,9 +1,11 @@
-# Reporter design
+# Reporter interface
 
-Reporter is a local, read-only desktop instrument for developers. The core path is to find a port, identify its owner, and copy the address without leaving the list. It distinguishes operating-system results from sample data and retains the last known scan if refresh fails.
+Reporter uses a restrained, cool neutral workspace modeled on a native source-list and split-view utility. The application toolbar, protocol rail, endpoint table, and inspector are four continuous surfaces separated by subtle tonal shifts and structural hairlines. The selected row is a full-width tint; its tone quiets when the window is inactive.
 
-The desktop workbench pairs a sortable table with a nonmodal endpoint inspector. Narrow windows swap the table for details without losing the search and refresh controls; closing details returns keyboard focus to the port. Protocol filters and counts stay together. Process names, PIDs, and addresses use stable, selectable text rather than graphical summaries.
+Technical records lead the hierarchy. System UI typography carries controls; monospaced numerals and addresses are reserved for data. The compact toolbar contains identity, search, Live, and Refresh. The protocol rail is narrow and carries counts. The table has sticky sortable headers, 35 px rows, and its own scroll region. The right inspector exposes the full socket address and binding scope, a copy action with manual-selection fallback, and every owner and PID.
 
-Use warm paper and graphite surfaces, system type with tabular values, and a rust accent for selection and focus. Use protocol colors only with visible TCP or UDP text. The sticky header is the only translucent surface; reduce transparency or increase contrast to make it solid. Keep native window chrome, responsive press feedback, and reduced-motion support. No gradients, remote assets, or telemetry.
+Light mode uses white data against gray chrome and a pale inspector. Dark mode uses close-valued charcoal surfaces and a quiet blue selection. Blue marks TCP and active controls; green marks UDP. Small text uses measured high-contrast neutral tones. Hover and focus are immediate; detail changes use a short, reduced-motion-aware transition.
 
-References: [apple-design](https://github.com/emilkowalski/skills/tree/main/skills/apple-design) for direct feedback, layout predictability, and adaptive appearance; [Impeccable](https://github.com/pbakaus/impeccable) for Operate-mode hierarchy, restrained color, and rendered-state review.
+At the 640 × 460 minimum, protocol navigation becomes a strip below the toolbar and the inspector becomes a horizontal detail deck below the list. The owner's details remain visible in this compact arrangement. The platform provides real window chrome; Reporter draws none.
+
+The three pre-implementation compositions and reference links are in [docs/design-directions.md](docs/design-directions.md).
