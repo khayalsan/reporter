@@ -106,27 +106,27 @@ export default function App() {
       </aside>
       <main className="workspace">
         <header className="heading">
-          <div>
-            <h1>{filter === 'all' ? 'Local ports' : `${filter} ports`}</h1>
-            <p>{subtitle}</p>
-          </div>
-          <button type="button" className="refresh" onClick={() => void refresh()} disabled={!available || busy}>
-            <Icon name="refresh" /><span>{busy ? 'Refreshing…' : 'Refresh'}</span>
-          </button>
+          <h1>{filter === 'all' ? 'Local ports' : `${filter} ports`}</h1>
+          <p>{subtitle}</p>
         </header>
-        <div className="toolbar">
+        <div className="toolbar" role="group" aria-label="Port list controls">
           <div className="search">
             <Icon name="search" />
-            <input ref={search} type="search" aria-label="Search ports, addresses, processes, or PIDs"
+            <input ref={search} type="search" aria-keyshortcuts="/" aria-label="Search ports, addresses, processes, or PIDs"
               placeholder="Search ports, processes, PIDs…" value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => { if (event.key === 'Escape') setQuery(''); }} />
             {query ? <button className="clear" type="button" aria-label="Clear search" onClick={() => { setQuery(''); search.current?.focus(); }}><Icon name="clear" /></button> : <kbd aria-hidden="true">/</kbd>}
           </div>
-          <label className="live">
-            <input type="checkbox" checked={live} disabled={!native} onChange={(event) => setLive(event.currentTarget.checked)} />
-            <span>Auto-refresh</span>
-          </label>
+          <div className="scan-controls">
+            <label className="live">
+              <input type="checkbox" role="switch" checked={live} disabled={!native} onChange={(event) => setLive(event.currentTarget.checked)} />
+              <span>Auto-refresh</span>
+            </label>
+            <button type="button" className="refresh" onClick={() => void refresh()} disabled={!available || busy}>
+              <Icon name="refresh" /><span>{busy ? 'Refreshing…' : 'Refresh'}</span>
+            </button>
+          </div>
         </div>
 
         {error && <div className="error" role="alert"><strong>Couldn’t refresh ports</strong><span>{error}</span>{updated && <span>Showing the last successful scan.</span>}</div>}
