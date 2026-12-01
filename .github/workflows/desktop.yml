@@ -45,7 +45,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libclang-dev dbus-daemon xvfb xauth xdotool x11-utils
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libclang-dev dbus-daemon xvfb xauth xdotool x11-utils webkit2gtk-driver
       - name: Set up Rust
         run: rustup update stable --no-self-update
       - run: npm ci
@@ -87,6 +87,12 @@ jobs:
           xwininfo -root -tree >&2 || true
           exit 1
           SH
+      - name: Install Tauri WebDriver
+        if: runner.os == 'Linux'
+        run: cargo install tauri-driver --locked
+      - name: Test installed Reporter with loopback sockets
+        if: runner.os == 'Linux'
+        run: timeout 90s dbus-run-session -- xvfb-run --auto-servernum python3 tests/desktop_acceptance.py
       - name: Smoke-test the Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
