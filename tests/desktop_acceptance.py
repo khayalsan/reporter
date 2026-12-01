@@ -133,8 +133,7 @@ try:
     refresh()
     click(find('.auto-refresh'))
     assert_owner("TCP", live_port)
-    active = state()["active"]
-    assert active and f":{live_port}" in active, f"Enter did not focus inspector title: {active}"
+    wait_for(lambda: f":{live_port}" in state()["active"] and state()["active"], "Enter focus on inspector title")
     print("PASS installed UI: Enter focused inspector", flush=True)
     live_socket.close()
     wait_for(lambda: not state()["rows"], f"Live removal of port {live_port}", timeout=15)
