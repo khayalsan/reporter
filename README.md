@@ -2,6 +2,8 @@
 
 A local, read-only desktop utility for finding TCP listeners and bound UDP endpoints. Search by port, address, process name, or PID. Switch protocols in the sidebar and refresh on demand or every three seconds while the app is visible.
 
+Sort any column to find an endpoint. Select a row to inspect its binding address and all owners, and copy the socket address for use in other tools. Press `/` to focus search, or Escape to close details.
+
 Some sockets have more than one owner. If the operating system doesn't report an owner or the app can't read it, the endpoint stays in the list. Nothing is sent off the device, and the app doesn't stop processes.
 
 ## Install a test build

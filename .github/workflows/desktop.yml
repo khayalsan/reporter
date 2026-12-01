@@ -30,7 +30,7 @@ jobs:
           - os: windows-2025
             bundle: nsis
             artifact: reporter-windows-x64
-            path: src-tauri/target/release/bundle/nsis/*-setup.exe
+            path: src-tauri/target/release/bundle/nsis/Reporter_*-setup.exe
     env:
       CARGO_TERM_COLOR: always
     steps:
@@ -91,7 +91,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $setup = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis/*-setup.exe')
+          $setup = @(Get-ChildItem 'src-tauri/target/release/bundle/nsis/Reporter_*-setup.exe')
           if ($setup.Count -ne 1) { throw "Expected exactly one setup executable" }
           $directory = Join-Path $env:RUNNER_TEMP 'Reporter smoke test'
           # NSIS requires the unquoted /D path to be the final argument.
