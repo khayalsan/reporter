@@ -82,6 +82,7 @@ def row_for(port):
 
 
 def refresh():
+    wait_for(lambda: script("return !document.querySelector('.toolbar-button').disabled"), "Refresh availability")
     click(find('button[aria-label="Refresh endpoints"]'))
     wait_for(lambda: script("return !document.querySelector('.toolbar-button').disabled"), "refresh completion")
 
@@ -133,7 +134,7 @@ try:
     live_socket.listen(1)
     live_port = live_socket.getsockname()[1]
     refresh()
-    click(find('.auto-refresh input'))
+    click(find('.auto-refresh'))
     assert_owner("TCP", live_port)
     active = state()["active"]
     assert active and f":{live_port}" in active, f"Enter did not focus inspector title: {active}"
