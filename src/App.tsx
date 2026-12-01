@@ -1,5 +1,5 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { demoEndpoints, longDemoEndpoints } from './demo';
 import { addressScope, countEndpoints, endpointAddress, endpointKey, filterEndpoints, sortEndpoints, type Endpoint, type Filter, type Sort, type SortColumn } from './ports';
 import reporterMark from './reporter.svg';
@@ -45,12 +45,19 @@ export default function App() {
   const addressInput = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLTableRowElement>(null);
   const inspectorTitle = useRef<HTMLHeadingElement>(null);
+  const selectedKeyRef = useRef(selectedKey);
+  const restoreFocusAfterRefresh = useRef(false);
+  selectedKeyRef.current = selectedKey;
   const refresh = useCallback(async () => {
     if (!available || inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     try {
       const snapshot = native ? await invoke<Endpoint[]>('list_endpoints') : longDemo ? longDemoEndpoints : demoEndpoints;
+      if (selectedKeyRef.current && !snapshot.some(row => endpointKey(row) === selectedKeyRef.current)
+        && document.activeElement instanceof HTMLElement && document.activeElement.closest('.inspector')) {
+        restoreFocusAfterRefresh.current = true;
+      }
       setRows(snapshot);
       setSelectedKey(previous => previous && snapshot.some(row => endpointKey(row) === previous) ? previous : undefined);
       setUpdated(new Date());
@@ -62,6 +69,11 @@ export default function App() {
       setBusy(false);
     }
   }, []);
+  useLayoutEffect(() => {
+    if (!restoreFocusAfterRefresh.current) return;
+    restoreFocusAfterRefresh.current = false;
+    if (document.activeElement === document.body) search.current?.focus();
+  }, [rows, selectedKey]);
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
     if (!live) return;
