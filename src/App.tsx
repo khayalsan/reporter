@@ -38,6 +38,7 @@ export default function App() {
   const [live, setLive] = useState(false);
   const inFlight = useRef(false);
   const search = useRef<HTMLInputElement>(null);
+  const tableFrame = useRef<HTMLDivElement>(null);
 
   const refresh = useCallback(async () => {
     if (!available || inFlight.current) return;
@@ -57,6 +58,9 @@ export default function App() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    tableFrame.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [filter, query]);
   useEffect(() => {
     if (!live) return;
     const timer = window.setInterval(() => {
@@ -127,7 +131,7 @@ export default function App() {
 
         {error && <div className="error" role="alert"><strong>Couldn’t refresh ports</strong><span>{error}</span>{updated && <span>Showing the last successful scan.</span>}</div>}
 
-        <div className="table-frame" tabIndex={0} role="region" aria-label="Local ports table" aria-busy={busy && !updated}>
+        <div ref={tableFrame} className="table-frame" tabIndex={0} role="region" aria-label="Local ports table" aria-busy={busy && !updated}>
           <table>
             <caption className="visually-hidden">Local ports and owning processes</caption>
             <thead><tr><th scope="col">Port</th><th scope="col">Protocol</th><th scope="col">Local address</th><th scope="col">Process</th></tr></thead>
