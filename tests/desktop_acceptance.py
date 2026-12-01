@@ -73,12 +73,9 @@ def search_port(port):
 
 
 def row_for(port):
-    rows = request("POST", f"/session/{session}/elements", {"using": "css selector", "value": "tbody tr[data-endpoint]"})
-    for row in rows:
-        text = request("GET", f"/session/{session}/element/{row[ELEMENT]}/text")
-        if str(port) in text:
-            return row
-    raise AssertionError(f"No row for {port}: {state()}")
+    rows = state()["rows"]
+    assert len(rows) == 1 and rows[0].split()[0] == str(port), f"Wrong filtered row for {port}: {rows}"
+    return find("tbody tr[data-endpoint]")
 
 
 def refresh():
@@ -155,8 +152,15 @@ try:
     first_status = state()["status"]
     wait_for(lambda: state()["status"] != first_status, "next Live scan", timeout=15)
     assert 'type="search"' in state()["active"], f"Live refresh stole search focus: {state()}"
-    survivor.close()
     print("PASS installed UI: Live refresh preserved search focus", flush=True)
+
+    nav = find('.protocol-option[aria-pressed="true"]')
+    script("arguments[0].focus()", nav)
+    first_status = state()["status"]
+    wait_for(lambda: state()["status"] != first_status, "next Live scan", timeout=15)
+    assert 'protocol-option' in state()["active"], f"Live refresh stole navigation focus: {state()}"
+    survivor.close()
+    print("PASS installed UI: Live refresh preserved navigation focus", flush=True)
 finally:
     if session:
         try:
